@@ -6,9 +6,9 @@
 **Release type:** Patch — backward compatible with v1.1.1\
 **Installer tag:** spark-v1.1.2
 
-v1.1.2 upgrades cleanly from v1.1.1. This release delivers the first production workflow on the AI Pipeline Framework designed in v1.1.1: automatic video transcripts with multi-language translation. It also introduces Dynamic Assessment, which builds assessments from a question pool so each learner gets their own set of questions. It fixes cloud security (CSPM) findings across the installer's infrastructure and resolves critical and high-severity vulnerability alerts across the platform. Follow the Upgrade Guide below.
+v1.1.2 upgrades cleanly from v1.1.1. This release delivers the first production workflow on the AI Pipeline Framework designed in v1.1.1: automatic video transcripts with multi-language translation. It also introduces Dynamic Assessment, which builds assessments from a question pool so each learner gets their own set of questions. It fixes cloud security (CSPM) findings across the installer's infrastructure and resolves critical and high-severity vulnerability alerts across the platform,and patches the Java4Shell vulnerability (CVE-2026-114938) in Keycloak, Kafka, OpenSearch and the DIAL service.. Follow the Upgrade Guide below.
 
-> 🔐 **Security Hardening:** With this release, Sunbird Spark fixes the cloud security (CSPM) findings on its Azure infrastructure and resolves critical and high-severity Dependabot and code-scanning alerts across the knowledge platform.
+> 🔐 **Security Hardening:** With this release, Sunbird Spark fixes the cloud security (CSPM) findings on its Azure infrastructure and resolves critical and high-severity Dependabot and code-scanning alerts across the knowledge platform.It also moves every component affected by Java4Shell (CVE-2026-114938) to a patched Java version.
 
 ### Overview
 
@@ -20,6 +20,7 @@ v1.1.2 upgrades cleanly from v1.1.1. This release delivers the first production 
    Cloud security findings are fixed across the installer's Azure infrastructure, with secure defaults for access and deployment workflows.
 4. **Platform Security — Vulnerability Remediation**\
    Critical and high-severity Dependabot and code-scanning alerts are resolved in the knowledge platform services and Flink jobs.
+5. **Java4Shell Fix (CVE-2026-114938)** Keycloak, Kafka, OpenSearch and the DIAL service move to patched Java versions that fix a remote code execution flaw in the Java runtime.
 
 ### 1. AI Pipeline — Transcripts & Translation
 
@@ -66,6 +67,19 @@ Deployment workflows install tools only after verifying their checksums. GitHub 
 ### 4. Platform Security — Vulnerability Remediation
 
 Critical and high-severity Dependabot and code-scanning alerts are resolved in knowledge-platform and knowledge-platform-jobs. This includes updates to Netty, Jackson, lz4, Logback, commons-configuration2 and htmlunit, and the removal of end-of-life Jetty. Errors are logged through the platform logger instead of being printed to the console, and secure random numbers are used. Container images install only required packages, and sync-tool runs as a non-root user.
+
+### 5. Java4Shell Fix (CVE-2026-114938)
+
+Java4Shell is a flaw in the Java runtime's fast Base64 decoding that can allow remote code execution on x86-64 servers whose CPUs support AVX-512 VBMI. Java 17, 21, 25 and 27 are affected; Java 8 and 11 are not. Four components deployed by the installer ran an affected Java version, and v1.1.2 moves each of them to a patched one.
+
+| Component            | Before                | After                   |
+| -------------------- | --------------------- | ----------------------- |
+| Keycloak             | Java 17.0.20.1        | Java 17.0.21.1          |
+| Kafka                | Java 17.0.16          | Java 17.0.21.1          |
+| OpenSearch           | 2.19.5 (Java 21.0.10) | 2.19.8 (Java 21.0.13.1) |
+| DIAL service (addon) | Java 17.0.15          | Java 17.0.21.1          |
+
+The Keycloak and DIAL service image builds now fail if the installed Java is older than the patched version, so a future rebuild can't bring back an affected runtime. The core Lern, Knowlg and RC services are not affected; they run on Java 8 or 11, or don't use Java.
 
 ### Bug Fixes
 
