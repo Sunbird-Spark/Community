@@ -81,6 +81,17 @@ Java4Shell is a flaw in the Java runtime's fast Base64 decoding that can allow r
 
 The Keycloak and DIAL service image builds now fail if the installed Java is older than the patched version, so a future rebuild can't bring back an affected runtime. The core Lern, Knowlg and RC services are not affected; they run on Java 8 or 11, or don't use Java.
 
+#### Workaround
+
+If you can't upgrade to this release immediately, add the JVM flag `-XX:-UseBASE64Intrinsics` as below and redeploy.
+
+| Component    | File                                                  | Change                                                                                      |
+| ------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Keycloak     | `helmcharts/learnbb/charts/keycloak/configs/env.yaml` | Append the flag to `JAVA_TOOL_OPTIONS`                                                      |
+| DIAL service | `addons/dial/helmcharts/dial/values.yaml`             | Append the flag to `javaenv` → `_javaoptions`                                               |
+| Kafka        | `helmcharts/edbb/values.yaml`                         | Set `kafka` → `controller` → `heapOpts` to `"-Xmx1024m -Xms1024m -XX:-UseBASE64Intrinsics"` |
+| OpenSearch   | `helmcharts/learnbb/values.yaml`                      | Set `opensearch` → `opensearchJavaOpts` to `"-Xmx512M -Xms512M -XX:-UseBASE64Intrinsics"`   |
+
 ### Bug Fixes
 
 | Area               | Fix                                                                                        |
